@@ -58,5 +58,19 @@
   "imageUploadNotAllowed": "Sie haben keine Berechtigung, das Projektbild zu ändern.",
   "imageDeleteNotAllowed": "Sie haben keine Berechtigung, das Projektbild zu entfernen.",
   "subtitle": "Prüfen und bearbeiten Sie das ausgewählte Projekt und sein Projektbild.",
-  "projectImageAlt": "Vorschau des Projektbilds"
+  "projectImageAlt": "Vorschau des Projektbilds",
+  "statistics": {
+    "title": "Statistik",
+    "loading": "Statistik wird geladen...",
+    "failed": "Die Statistik konnte nicht geladen werden.",
+    "domains": "Pseudonym-Domänen",
+    "pseudonyms": "Pseudonyme",
+    "entityTypes": "Entitätstypen",
+    "entities": "Entitäten",
+    "breakdown": "Details je Domäne und Entitätstyp",
+    "pseudonymsByDomain": "Pseudonyme je Domäne",
+    "entitiesByType": "Entitäten je Entitätstyp",
+    "noDomains": "Noch keine Pseudonym-Domänen.",
+    "noEntityTypes": "Noch keine Entitätstypen."
+  }
 }

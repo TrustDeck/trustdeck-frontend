@@ -58,5 +58,19 @@
   "imageUploadNotAllowed": "You do not have permission to change the project image.",
   "imageDeleteNotAllowed": "You do not have permission to remove the project image.",
   "subtitle": "Review and edit the selected project and its project image.",
-  "projectImageAlt": "Project image preview"
+  "projectImageAlt": "Project image preview",
+  "statistics": {
+    "title": "Statistics",
+    "loading": "Loading statistics...",
+    "failed": "The statistics could not be loaded.",
+    "domains": "Pseudonym domains",
+    "pseudonyms": "Pseudonyms",
+    "entityTypes": "Entity types",
+    "entities": "Entities",
+    "breakdown": "Details per domain and entity type",
+    "pseudonymsByDomain": "Pseudonyms per domain",
+    "entitiesByType": "Entities per entity type",
+    "noDomains": "No pseudonym domains yet.",
+    "noEntityTypes": "No entity types yet."
+  }
 }

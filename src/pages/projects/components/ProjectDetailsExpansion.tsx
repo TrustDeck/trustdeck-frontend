@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { TrashIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  TrashIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from 'react-oidc-context'
 import CustomCalendar from '@component/form/CustomCalendar'
@@ -16,9 +21,17 @@ import {
 } from '../../../core/utils/date'
 import { getHttpStatus } from '../../../core/utils/httpErrors'
 import ProjectService from '../services/ProjectService'
+import { ProjectStatistics } from '../types/ProjectStatistics'
 import { ProjectType } from '../types/ProjectType'
+import { isProjectInUse, toStatisticsDisplay } from '../utils/projectStatistics'
 
 type ExpandedMode = 'view' | 'edit'
+
+// Without the permission project:statistics (403), the statistics stay hidden.
+type StatisticsResult =
+  | { status: 'hidden' }
+  | { status: 'failed' }
+  | { status: 'loaded'; statistics: ProjectStatistics }
 
 type ProjectFormState = {
   name: string
@@ -88,7 +101,7 @@ export default function ProjectDetailsExpansion({
   onDelete,
   onSaved
 }: ProjectDetailsExpansionProps) {
-  const { t } = useTranslation(['settings', 'projects', 'common'])
+  const { t, i18n } = useTranslation(['settings', 'projects', 'common'])
   const auth = useAuth()
   const showToast = useToastStore((state) => state.show)
   const [projectDetails, setProjectDetails] = useState<ProjectType>(project)
@@ -105,6 +118,11 @@ export default function ProjectDetailsExpansion({
   const [removeImageRequested, setRemoveImageRequested] = useState(false)
   // The backend refuses abbreviation changes of projects with domains, entity types, or entities
   const [abbreviationLocked, setAbbreviationLocked] = useState(false)
+  // The result of the project it was loaded for; another project's result means loading.
+  const [statisticsResult, setStatisticsResult] = useState<
+    (StatisticsResult & { abbreviation: string }) | null
+  >(null)
+  const [breakdownOpen, setBreakdownOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const originalAbbreviation = project.abbreviation
   const isEditing = mode === 'edit'
@@ -150,27 +168,37 @@ export default function ProjectDetailsExpansion({
 
   useEffect(() => {
     let active = true
+    const abbreviation = project.abbreviation
 
-    // Lock the abbreviation upfront when the backend would refuse changing it, i.e. when
-    // the project already has domains or entity types (entities always have a type).
-    const loadUsage = async () => {
+    // The statistics are shown in the panel and lock the abbreviation upfront when the
+    // backend would refuse changing it, i.e. when the project already has domains or
+    // entity types (entities always have a type).
+    const loadStatistics = async () => {
       try {
-        const statistics = (await TrustDeck.instance().getProjectStatistics(
-          project.abbreviation
-        )) as { counts?: { domains?: number; entityTypes?: number } }
-        const counts = statistics?.counts
-        if (active && counts) {
-          setAbbreviationLocked(
-            (counts.domains ?? 0) > 0 || (counts.entityTypes ?? 0) > 0
-          )
+        const statistics =
+          await TrustDeck.instance().getProjectStatistics(abbreviation)
+        if (!active) return
+        setStatisticsResult({
+          abbreviation,
+          status: 'loaded',
+          statistics: statistics ?? {}
+        })
+        if (statistics?.counts) {
+          setAbbreviationLocked(isProjectInUse(statistics))
         }
       } catch (error) {
         // Without statistics access, the backend's 409 response locks the field instead.
-        console.warn('Failed to check whether the project is in use', error)
+        if (!active) return
+        if (getHttpStatus(error) === 403) {
+          setStatisticsResult({ abbreviation, status: 'hidden' })
+        } else {
+          console.warn('Failed to load the project statistics', error)
+          setStatisticsResult({ abbreviation, status: 'failed' })
+        }
       }
     }
 
-    void loadUsage()
+    void loadStatistics()
     return () => {
       active = false
     }
@@ -263,6 +291,20 @@ export default function ProjectDetailsExpansion({
       }
     ],
     [projectDetails, t]
+  )
+
+  const statisticsStatus =
+    statisticsResult?.abbreviation === project.abbreviation
+      ? statisticsResult.status
+      : 'loading'
+
+  const statisticsDisplay = useMemo(
+    () =>
+      statisticsResult?.status === 'loaded' &&
+      statisticsResult.abbreviation === project.abbreviation
+        ? toStatisticsDisplay(statisticsResult.statistics, i18n.language)
+        : null,
+    [statisticsResult, project.abbreviation, i18n.language]
   )
 
   const getUpdateErrorDetail = (error: unknown) => {
@@ -612,6 +654,103 @@ export default function ProjectDetailsExpansion({
           )}
         </section>
       </div>
+
+      {!isEditing && statisticsStatus !== 'hidden' && (
+        <section className="mt-8 rounded-2xl border border-gray-200 bg-gray-50 p-5 dark:border-slate-700 dark:bg-slate-900">
+          <h3 className="td-section-title mb-4">
+            {t('settings:statistics.title')}
+          </h3>
+          {statisticsStatus === 'loading' && (
+            <p className="text-sm text-gray-500 dark:text-gray-300">
+              {t('settings:statistics.loading')}
+            </p>
+          )}
+          {statisticsStatus === 'failed' && (
+            <p className="text-sm text-gray-500 dark:text-gray-300">
+              {t('settings:statistics.failed')}
+            </p>
+          )}
+          {statisticsDisplay && (
+            <>
+              <dl className="grid grid-cols-2 gap-x-8 gap-y-5 font-font-text md:grid-cols-4">
+                {[
+                  ['domains', statisticsDisplay.domains],
+                  ['pseudonyms', statisticsDisplay.pseudonyms],
+                  ['entityTypes', statisticsDisplay.entityTypes],
+                  ['entities', statisticsDisplay.entities]
+                ].map(([key, value]) => (
+                  <div key={key}>
+                    <dt className="td-field-label">
+                      {t(`settings:statistics.${key}`)}
+                    </dt>
+                    <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <button
+                type="button"
+                className="mt-5 flex items-center gap-1 text-sm font-semibold text-gray-700 transition hover:text-gray-900 dark:text-gray-200 dark:hover:text-white"
+                aria-expanded={breakdownOpen}
+                onClick={() => setBreakdownOpen((open) => !open)}
+              >
+                {breakdownOpen ? (
+                  <ChevronDownIcon className="h-5 w-5 flex-none text-gray-500 dark:text-gray-300" />
+                ) : (
+                  <ChevronRightIcon className="h-5 w-5 flex-none text-gray-500 dark:text-gray-300" />
+                )}
+                {t('settings:statistics.breakdown')}
+              </button>
+
+              {breakdownOpen && (
+                <div className="mt-4 grid gap-6 border-t border-gray-200 pt-4 dark:border-slate-700 md:grid-cols-2">
+                  {[
+                    {
+                      key: 'pseudonymsByDomain',
+                      rows: statisticsDisplay.pseudonymsByDomain,
+                      empty: 'noDomains'
+                    },
+                    {
+                      key: 'entitiesByType',
+                      rows: statisticsDisplay.entitiesByType,
+                      empty: 'noEntityTypes'
+                    }
+                  ].map((list) => (
+                    <div key={list.key}>
+                      <h4 className="td-field-label mb-2">
+                        {t(`settings:statistics.${list.key}`)}
+                      </h4>
+                      {list.rows.length === 0 ? (
+                        <p className="text-sm text-gray-500 dark:text-gray-300">
+                          {t(`settings:statistics.${list.empty}`)}
+                        </p>
+                      ) : (
+                        <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto dark:divide-slate-700">
+                          {list.rows.map((row) => (
+                            <li
+                              key={row.name}
+                              className="flex items-baseline justify-between gap-4 py-1.5 text-base text-gray-900 dark:text-gray-100"
+                            >
+                              <span className="min-w-0 break-words">
+                                {row.name}
+                              </span>
+                              <span className="flex-none font-semibold tabular-nums">
+                                {row.count}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {!isEditing ? (

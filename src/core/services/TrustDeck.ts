@@ -18,6 +18,7 @@
 import { Operator, Permission } from 'core/types/Permission'
 import { Domain } from '../types/Domain'
 import { ProjectType } from '../../pages/projects/types/ProjectType'
+import { ProjectStatistics } from '../../pages/projects/types/ProjectStatistics'
 import useProjectStore from '../stores/ProjectStore'
 import { PersonType } from '../types/PersonEntity'
 import { BioSampleEntity } from 'core/types/BioSampleEntity'
@@ -417,7 +418,7 @@ class TrustDeck {
 
   public async getProjectStatistics(projectAbbreviation?: string) {
     const projectName = projectAbbreviation ?? this.getSelectedProjectName()
-    return this.request<Record<string, unknown>>(
+    return this.request<ProjectStatistics>(
       'GET',
       `/projects/${encodeURIComponent(projectName)}/statistics`
     )

@@ -101,7 +101,7 @@
     },
     "maxnumpsn": {
       "label": "Max. Anzahl an Pseudonymen",
-      "error": "Bitte geben Sie eine Zahl ein",
+      "error": "Bitte geben Sie eine ganze Zahl ein",
       "help": "Geschätzte Obergrenze für die maximal benötigte Anzahl an Pseudonymen in dieser Pseudonym-Domäne. Dieser Wert wird zur Berechnung einer optimalen Pseudonymlänge verwendet."
     },
     "multiplepsn": {
@@ -123,6 +123,7 @@
     },
     "randomAlgorithmDesiredSuccessProbability": {
       "label": "Gewünschte Erfolgswahrscheinlichkeit",
+      "error": "Bitte geben Sie eine Zahl größer als 0 und kleiner als 1 ein",
       "help": "Zielwahrscheinlichkeit, mit der ein zufälliges Pseudonym ohne Kollision erzeugt werden kann. Verwenden Sie einen Wert zwischen 0 und 1, zum Beispiel 0,99999998."
     },
     "consecutiveValueCounter": {

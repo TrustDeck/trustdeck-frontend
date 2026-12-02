@@ -32,6 +32,14 @@ import validation from '../../../core/utils/validation'
 import useToastStore from '../../../core/stores/ToastStore'
 import InheritanceIndicator from '../../../core/components/common/InheritanceIndicator'
 import DomainService from '../services/DomainService'
+import {
+  formatDecimal,
+  formatInteger,
+  integerDigits,
+  isValidInteger,
+  isValidProbability,
+  normalizeDecimalInput
+} from '../utils/numberFormat'
 
 const BACKEND_DEFAULT_SALT_LENGTH = '32'
 // Length of the example pseudonym of a new random domain, whose length the backend calculates on creation
@@ -709,60 +717,6 @@ export default function DomainForm() {
             </div>
           )}
 
-          <InheritedField
-            inherited={Boolean(temporal.randomAlgorithmDesiredSizeInherited)}
-            title={inheritedTitle}
-            iconClassName="right-10 top-1/2 -translate-y-1/2"
-          >
-            <CustomFloatLabel
-              id="maxnumpsn"
-              value={formatLocalizedInteger(temporal.maxnumpsn, i18n.language)}
-              onChange={(event) => {
-                const filtered = event.target.value.replace(/\D/g, '')
-                updateNodeAttribute(
-                  selectedNodeKey,
-                  'maxnumpsn',
-                  filtered ? Number(filtered) : ''
-                )
-                markAlgorithmOverridden()
-              }}
-              placeholder={t('groups:inputs.maxnumpsn.label')}
-              inputPlaceholder={desiredPoolSizePlaceholder}
-              errorMessage={t('groups:inputs.maxnumpsn.error')}
-              helpText={t('groups:inputs.maxnumpsn.help')}
-              helpIconInside
-              validate={validation.isValidRegistrationMaxNumPsn}
-            />
-          </InheritedField>
-          <InheritedField
-            inherited={Boolean(
-              temporal.randomAlgorithmDesiredSuccessProbabilityInherited
-            )}
-            title={inheritedTitle}
-            iconClassName="right-10 top-1/2 -translate-y-1/2"
-          >
-            <CustomFloatLabel
-              id="randomAlgorithmDesiredSuccessProbability"
-              value={temporal.randomAlgorithmDesiredSuccessProbability ?? ''}
-              onChange={(event) => {
-                updateNodeAttribute(
-                  selectedNodeKey,
-                  'randomAlgorithmDesiredSuccessProbability',
-                  event.target.value
-                )
-                markAlgorithmOverridden()
-              }}
-              placeholder={t(
-                'groups:inputs.randomAlgorithmDesiredSuccessProbability.label'
-              )}
-              inputPlaceholder={desiredSuccessProbabilityPlaceholder}
-              helpText={t(
-                'groups:inputs.randomAlgorithmDesiredSuccessProbability.help'
-              )}
-              helpIconInside
-            />
-          </InheritedField>
-
           {isConsecutiveAlgorithm(temporal.algorithm) && (
             <InheritedField
               inherited={Boolean(temporal.algorithmInherited)}
@@ -809,6 +763,69 @@ export default function DomainForm() {
               {t('groups:form.advancedSubtitle')}
             </p>
             <div className="grid gap-5 md:grid-cols-2">
+              <InheritedField
+                inherited={Boolean(temporal.randomAlgorithmDesiredSizeInherited)}
+                title={inheritedTitle}
+                iconClassName="right-10 top-1/2 -translate-y-1/2"
+              >
+                <CustomFloatLabel
+                  id="maxnumpsn"
+                  value={formatInteger(temporal.maxnumpsn, i18n.language)}
+                  onChange={(event) => {
+                    updateNodeAttribute(
+                      selectedNodeKey,
+                      'maxnumpsn',
+                      integerDigits(event.target.value)
+                    )
+                    markAlgorithmOverridden()
+                  }}
+                  placeholder={t('groups:inputs.maxnumpsn.label')}
+                  inputPlaceholder={desiredPoolSizePlaceholder}
+                  errorMessage={t('groups:inputs.maxnumpsn.error')}
+                  helpText={t('groups:inputs.maxnumpsn.help')}
+                  helpIconInside
+                  validate={() => isValidInteger(temporal.maxnumpsn)}
+                />
+              </InheritedField>
+              <InheritedField
+                inherited={Boolean(
+                  temporal.randomAlgorithmDesiredSuccessProbabilityInherited
+                )}
+                title={inheritedTitle}
+                iconClassName="right-10 top-1/2 -translate-y-1/2"
+              >
+                <CustomFloatLabel
+                  id="randomAlgorithmDesiredSuccessProbability"
+                  value={formatDecimal(
+                    temporal.randomAlgorithmDesiredSuccessProbability,
+                    i18n.language
+                  )}
+                  onChange={(event) => {
+                    updateNodeAttribute(
+                      selectedNodeKey,
+                      'randomAlgorithmDesiredSuccessProbability',
+                      normalizeDecimalInput(event.target.value)
+                    )
+                    markAlgorithmOverridden()
+                  }}
+                  placeholder={t(
+                    'groups:inputs.randomAlgorithmDesiredSuccessProbability.label'
+                  )}
+                  inputPlaceholder={desiredSuccessProbabilityPlaceholder}
+                  errorMessage={t(
+                    'groups:inputs.randomAlgorithmDesiredSuccessProbability.error'
+                  )}
+                  helpText={t(
+                    'groups:inputs.randomAlgorithmDesiredSuccessProbability.help'
+                  )}
+                  helpIconInside
+                  validate={() =>
+                    isValidProbability(
+                      temporal.randomAlgorithmDesiredSuccessProbability
+                    )
+                  }
+                />
+              </InheritedField>
               <InheritedField
                 inherited={Boolean(temporal.pseudonymLengthInherited)}
                 title={inheritedTitle}
@@ -1021,14 +1038,3 @@ function hasValue(value: unknown) {
   return value !== undefined && value !== null && value !== ''
 }
 
-function formatLocalizedInteger(
-  value: GroupStoredAttributes['maxnumpsn'],
-  locale: string
-) {
-  if (value === undefined || value === null || value === '') return ''
-  const numberValue =
-    typeof value === 'number' ? value : Number(String(value).replace(/\D/g, ''))
-  return Number.isNaN(numberValue)
-    ? String(value)
-    : numberValue.toLocaleString(locale || undefined)
-}

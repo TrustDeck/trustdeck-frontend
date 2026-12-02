@@ -102,7 +102,7 @@
     },
     "maxnumpsn": {
       "label": "Max. number of pseudonyms",
-      "error": "Please enter a number",
+      "error": "Please enter a whole number",
       "help": "Estimated upper bound for the maximum number of pseudonyms needed in this pseudonym domain. This value is used to calculate an optimal pseudonym length."
     },
     "multiplepsn": {
@@ -123,6 +123,7 @@
     },
     "randomAlgorithmDesiredSuccessProbability": {
       "label": "Desired success probability",
+      "error": "Please enter a number greater than 0 and less than 1",
       "help": "Target probability that a random pseudonym can be generated without collision. Use a value between 0 and 1, for example 0.99999998."
     },
     "consecutiveValueCounter": {

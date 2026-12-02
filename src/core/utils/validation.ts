@@ -1,5 +1,3 @@
-const MAX_64BIT_INT = BigInt('9223372036854775807');
-
 const validation = {
   isValidName: (name: string) => {
     return /^[A-Za-zÄÖÜäöüß\s-]{2,}$/.test(name.trim()) || name.length === 0;
@@ -80,15 +78,6 @@ const validation = {
 
   isValidRegistrationDescription: (description: string) => {
     return /^[A-Za-z0-9ÄÖÜäöüß\s\-.]{10,}$/.test(description.trim());
-  },
-
-  isValidRegistrationMaxNumPsn: (maxNumPsn: string) => {
-    try {
-      const value = BigInt(maxNumPsn.replace(/,/g, '').trim());
-      return value >= 0n && value <= MAX_64BIT_INT;
-    } catch {
-      return false;
-    }
   }
 };
 

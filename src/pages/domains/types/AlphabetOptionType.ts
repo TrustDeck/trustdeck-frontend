@@ -1,4 +1,4 @@
 export interface AlphabetOptionType {
-  label: string
+  labelKey: string
   value: string
 }

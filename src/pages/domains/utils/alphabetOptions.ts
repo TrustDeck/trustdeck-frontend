@@ -13,13 +13,14 @@ export const characters: Record<string, string> = {
 
 export const CUSTOM_ALPHABET_VALUE = 'CUSTOM_ALPHABET'
 
+/** The alphabets offered for a domain; the labels are translated via `groups:alphabets.*`. */
 export const alphabetOptions: AlphabetOptionType[] = [
-  { label: 'Hexadecimal (A-F, 0-9)', value: 'HEXADECIMAL_ALPHABET' },
-  { label: 'Numbers only (0-9)', value: 'NUMBERS_ONLY_ALPHABET' },
-  { label: 'Letters only (A-Z)', value: 'LETTERS_ONLY_ALPHABET' },
-  { label: 'Letters and numbers (A-Z, 0-9)', value: 'LETTERS_AND_NUMBERS_ALPHABET' },
-  { label: 'Letters and numbers without B/I/O/S (A-Z without B,I,O,S, 0-9)', value: 'LETTERS_AND_NUMBERS_WITHOUT_BIOS_ALPHABET' },
-  { label: 'Custom', value: CUSTOM_ALPHABET_VALUE }
+  { labelKey: 'alphabets.hexadecimal', value: 'HEXADECIMAL_ALPHABET' },
+  { labelKey: 'alphabets.numbersOnly', value: 'NUMBERS_ONLY_ALPHABET' },
+  { labelKey: 'alphabets.lettersOnly', value: 'LETTERS_ONLY_ALPHABET' },
+  { labelKey: 'alphabets.lettersAndNumbers', value: 'LETTERS_AND_NUMBERS_ALPHABET' },
+  { labelKey: 'alphabets.lettersAndNumbersWithoutBios', value: 'LETTERS_AND_NUMBERS_WITHOUT_BIOS_ALPHABET' },
+  { labelKey: 'alphabets.custom', value: CUSTOM_ALPHABET_VALUE }
 ]
 
 export type AlphabetKey =

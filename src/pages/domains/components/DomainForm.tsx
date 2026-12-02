@@ -16,6 +16,7 @@ import {
   CUSTOM_ALPHABET_VALUE
 } from '../utils/alphabetOptions'
 import {
+  algorithmDescriptionKey,
   algorithmOptions,
   defaultAlphabetForAlgorithm
 } from '../utils/algorithmOptions'
@@ -601,39 +602,46 @@ export default function DomainForm() {
         description={t('groups:form.generationSubtitle')}
       >
         <div className="grid gap-5 md:grid-cols-2">
-          <InheritedField
-            inherited={Boolean(temporal.algorithmInherited)}
-            title={inheritedTitle}
-            iconClassName="right-10 top-1/2 -translate-y-1/2"
-          >
-            <CustomDropdown
-              id="algo"
-              placeholder={t('groups:inputs.algorithm.label')}
-              value={temporal.algorithm ?? ''}
-              onChange={(event) => {
-                const newAlgorithm = event.value
-                setAlphabetSelectionError(false)
-                updateNodeAttribute(selectedNodeKey, 'algorithm', newAlgorithm)
-                updateNodeAttribute(
-                  selectedNodeKey,
-                  'alphabet',
-                  defaultAlphabetForAlgorithm(newAlgorithm)
-                )
-                if (!isConsecutiveAlgorithm(newAlgorithm)) {
+          <div>
+            <InheritedField
+              inherited={Boolean(temporal.algorithmInherited)}
+              title={inheritedTitle}
+              iconClassName="right-10 top-1/2 -translate-y-1/2"
+            >
+              <CustomDropdown
+                id="algo"
+                placeholder={t('groups:inputs.algorithm.label')}
+                value={temporal.algorithm ?? ''}
+                onChange={(event) => {
+                  const newAlgorithm = event.value
+                  setAlphabetSelectionError(false)
+                  updateNodeAttribute(selectedNodeKey, 'algorithm', newAlgorithm)
                   updateNodeAttribute(
                     selectedNodeKey,
-                    'consecutiveValueCounter',
-                    '1'
+                    'alphabet',
+                    defaultAlphabetForAlgorithm(newAlgorithm)
                   )
-                }
-                markAlgorithmOverridden()
-              }}
-              options={algorithmOptions.map((option) => ({
-                label: t(`groups:${option.labelKey}`),
-                value: option.value
-              }))}
-            />
-          </InheritedField>
+                  if (!isConsecutiveAlgorithm(newAlgorithm)) {
+                    updateNodeAttribute(
+                      selectedNodeKey,
+                      'consecutiveValueCounter',
+                      '1'
+                    )
+                  }
+                  markAlgorithmOverridden()
+                }}
+                options={algorithmOptions.map((option) => ({
+                  label: t(`groups:${option.labelKey}`),
+                  value: option.value
+                }))}
+              />
+            </InheritedField>
+            {algorithmDescriptionKey(temporal.algorithm) && (
+              <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-300">
+                {t(`groups:${algorithmDescriptionKey(temporal.algorithm)}`)}
+              </p>
+            )}
+          </div>
           <InheritedField
             inherited={Boolean(temporal.alphabetInherited)}
             title={inheritedTitle}

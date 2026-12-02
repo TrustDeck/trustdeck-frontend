@@ -727,7 +727,7 @@ export default function ProjectDetailsExpansion({
                           {t(`settings:statistics.${list.empty}`)}
                         </p>
                       ) : (
-                        <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto dark:divide-slate-700">
+                        <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto pr-3 dark:divide-slate-700">
                           {list.rows.map((row) => (
                             <li
                               key={row.name}

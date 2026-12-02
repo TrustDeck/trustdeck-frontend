@@ -585,6 +585,82 @@
   color: rgb(203 213 225);
 }
 
+/*
+ * Connector lines in the domain hierarchy. Every child draws a vertical line at the center of
+ * its parent's toggler and a horizontal line to its own row; the vertical line ends at the row
+ * of the last child. The tree's drag-and-drop adds drop points between the nodes, which continue
+ * the vertical line, so the last node is the one followed only by the trailing drop point.
+ * Geometry (Lara theme): node padding 0.143rem, row padding 0.5rem, toggler 2rem wide with a
+ * 0.5rem margin; with a 1.5rem indentation, a child's left edge lies below its parent's toggler.
+ */
+.td-group-hierarchy-tree {
+  --td-tree-line: rgb(203 213 225);
+}
+
+.dark .td-group-hierarchy-tree {
+  --td-tree-line: rgb(71 85 105);
+}
+
+.td-group-hierarchy-tree .p-treenode-children {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.td-group-hierarchy-tree .p-treenode-children > li,
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode > .p-treenode-content {
+  position: relative;
+}
+
+/* From the toggler of an expanded parent down to its children */
+.td-group-hierarchy-tree .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: calc(1.5rem - 1px);
+  top: calc(-0.75rem - 2px);
+  height: calc(0.75rem + 2px);
+  border-left: 2px solid var(--td-tree-line);
+}
+
+/* Vertical line along the children and the drop points between them */
+.td-group-hierarchy-tree .p-treenode-children > li::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--td-tree-line);
+}
+
+.td-group-hierarchy-tree .p-treenode-children > li:last-child::before,
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode:has(+ .p-treenode-droppoint:last-child)::before {
+  display: none;
+}
+
+/* The last child: the vertical line only reaches down to its row */
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode:last-child > .p-treenode-content::after,
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode:has(+ .p-treenode-droppoint:last-child) > .p-treenode-content::after {
+  content: '';
+  position: absolute;
+  left: calc(-0.143rem - 1px);
+  top: -0.143rem;
+  bottom: 50%;
+  border-left: 2px solid var(--td-tree-line);
+}
+
+/* Horizontal line to the child's toggler, or for a leaf (hidden toggler) to its label */
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode > .p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -0.143rem;
+  top: calc(50% - 1px);
+  width: 0.643rem;
+  border-top: 2px solid var(--td-tree-line);
+}
+
+.td-group-hierarchy-tree .p-treenode-children > .p-treenode-leaf > .p-treenode-content::before {
+  width: 3.143rem;
+}
+
 /* Group-management titles use one consistent hierarchy level. */
 .td-group-panel-title {
   margin: 0;

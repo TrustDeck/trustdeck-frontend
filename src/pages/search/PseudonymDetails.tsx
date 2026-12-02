@@ -23,6 +23,7 @@ import TrustDeck, {
 import type { Pseudonym } from '../../core/types/Pseudonym'
 import useToastStore from '../../core/stores/ToastStore'
 import InheritanceIndicator from '../../core/components/common/InheritanceIndicator'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 type PseudonymForm = {
   domainName: string
@@ -118,7 +119,10 @@ const PseudonymDetails: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [editMode, setEditMode] = useState(false)
+  const [editModeState, setEditMode] = useState(false)
+  // Nothing in an ended project can be changed, so it never enters the edit mode
+  const projectReadOnly = useProjectReadOnly()
+  const editMode = editModeState && !projectReadOnly
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [formData, setFormData] = useState<PseudonymForm>(() =>
     asFormValue(pseudonymValue, domainName)
@@ -481,16 +485,20 @@ const PseudonymDetails: React.FC = () => {
               <div className="flex w-full max-w-[440px] flex-wrap justify-end gap-2">
                 {!editMode ? (
                   <>
-                    <PrimaryButton
-                      label={t('common:edit')}
-                      onClick={() => setEditMode(true)}
-                      icon={<PencilIcon className="mr-1 h-5 w-5" />}
-                    />
-                    <SecondaryButton
-                      label={t('common:delete')}
-                      onClick={() => setDeleteConfirmOpen(true)}
-                      icon={<TrashIcon className="mr-1 h-5 w-5" />}
-                    />
+                    {!projectReadOnly && (
+                      <PrimaryButton
+                        label={t('common:edit')}
+                        onClick={() => setEditMode(true)}
+                        icon={<PencilIcon className="mr-1 h-5 w-5" />}
+                      />
+                    )}
+                    {!projectReadOnly && (
+                      <SecondaryButton
+                        label={t('common:delete')}
+                        onClick={() => setDeleteConfirmOpen(true)}
+                        icon={<TrashIcon className="mr-1 h-5 w-5" />}
+                      />
+                    )}
                     <PrimaryOutlinedButton
                       label={t('common:close')}
                       onClick={handleBack}

@@ -1,5 +1,7 @@
 import TrustDeck from './TrustDeck'
 import useUserStore from '../stores/UserStore'
+import useProjectStore from '../stores/ProjectStore'
+import { isProjectEnded, isReadAction } from '../utils/projectStatus'
 
 /** One of the current user's effective grants as reported by the backend. */
 export type CachedEffectivePermission = {
@@ -99,12 +101,28 @@ function grantAllows(
   )
 }
 
+/**
+ * Checks whether an action is blocked because it would change an ended project. The selected
+ * project is read-only once it has ended, so only reading actions stay available in it.
+ * Domains carry no project, so a domain action counts as part of the selected project.
+ *
+ * @param action the permission action
+ * @param projectAbbreviation the project the action applies to; the selected project when omitted
+ * @returns true when the action must not be offered
+ */
+export function isBlockedByEndedProject(action: string, projectAbbreviation?: string) {
+  if (isReadAction(action)) return false
+  const selected = useProjectStore.getState().selectedProject
+  if (!selected || !isProjectEnded(selected)) return false
+  return !projectAbbreviation || normalize(projectAbbreviation) === normalize(selected.abbreviation)
+}
+
 export function canUseProjectAction(
   access: CachedUserAccess | null | undefined,
   projectAbbreviation: string | undefined,
   action: string
 ) {
-  if (!access) return false
+  if (!access || isBlockedByEndedProject(action, projectAbbreviation)) return false
   return access.effectivePermissions.some((permission) =>
     grantAllows(permission, action, 'PROJECT', projectAbbreviation)
   )
@@ -118,6 +136,7 @@ export function canUseEntityTypeAction(
   action: string
 ) {
   if (!access || !projectAbbreviation || !entityTypeName) return false
+  if (isBlockedByEndedProject(action, projectAbbreviation)) return false
   return access.effectivePermissions.some((permission) =>
     grantAllows(permission, action, 'ENTITY_TYPE', entityTypeName, projectAbbreviation)
   )
@@ -142,7 +161,7 @@ export function canUseDomainAction(
   domainName: string | undefined,
   action: string
 ) {
-  if (!access) return false
+  if (!access || isBlockedByEndedProject(action)) return false
   return access.effectivePermissions.some((permission) =>
     grantAllows(permission, action, 'DOMAIN', domainName)
   )
@@ -157,6 +176,8 @@ export function canManagePermissions(
 ) {
   if (!access) return false
   const action = `${normalize(resourceType).replace(/_/g, '-')}:manage-permissions`
+  const scopeProject = resourceType === 'PROJECT' ? resourceName : projectAbbreviation
+  if (isBlockedByEndedProject(action, scopeProject)) return false
   return access.effectivePermissions.some(
     (permission) =>
       normalize(permission.resourceType) !== 'global' &&

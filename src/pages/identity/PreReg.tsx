@@ -53,6 +53,7 @@ import {
   canUseEntityTypeAction,
   getCurrentUserAccess
 } from '../../core/services/PermissionCache'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 type ModalMode = 'view' | 'create' | 'edit'
 
@@ -591,6 +592,7 @@ function removeLinkedPseudonym(
 
 export default function PreReg() {
   const navigate = useNavigate()
+  const projectReadOnly = useProjectReadOnly()
   const auth = useAuth()
   const { t, i18n } = useTranslation(['identity', 'entityBuilder', 'search'])
   const showToast = useToastStore((state) => state.show)
@@ -1587,12 +1589,14 @@ export default function PreReg() {
               <p className="mx-auto mt-3 max-w-2xl text-gray-600 dark:text-gray-300">
                 {t('entityBuilder:noEntityTypesIdentityDetail')}
               </p>
-              <div className="mt-6 flex justify-center">
-                <PrimaryButton
-                  label={t('entityBuilder:openEntityBuilder')}
-                  onClick={() => navigate('/entity-types/new')}
-                />
-              </div>
+              {!projectReadOnly && (
+                <div className="mt-6 flex justify-center">
+                  <PrimaryButton
+                    label={t('entityBuilder:openEntityBuilder')}
+                    onClick={() => navigate('/entity-types/new')}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">

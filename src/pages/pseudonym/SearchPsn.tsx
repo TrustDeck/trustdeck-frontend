@@ -48,6 +48,7 @@ import { PseudonymService } from './services/PseudonymService'
 import { getSelectedGroupNames } from './utils/findNodeLabelByKey'
 import DomainSearchSelect from './components/DomainSearchSelect'
 import BatchPseudonymImport from './components/BatchPseudonymImport'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 type StandalonePseudonymForm = {
   group: string
@@ -178,6 +179,9 @@ export default function SearchPsn() {
 
   const [generationMode, setGenerationMode] = useState<GenerationMode>(null)
   const [managementTab, setManagementTab] = useState<ManagementTab>('search')
+  // No pseudonyms can be added to an ended project, so it only offers the search
+  const readOnly = useProjectReadOnly()
+  const activeTab: ManagementTab = readOnly ? 'search' : managementTab
   const [entitySearchPrefill, setEntitySearchPrefill] = useState<{
     query: string
     entityType: string
@@ -193,7 +197,9 @@ export default function SearchPsn() {
   const [standaloneCreating, setStandaloneCreating] = useState(false)
   const [sourceGroup, setSourceGroup] = useState('')
   const [sourceQuery, setSourceQuery] = useState('')
-  const [groupsLoading, setGroupsLoading] = useState(false)
+  // The project whose domains are in `groups`; null while they are loading. The domain store
+  // still holds the previous page's domains on the first render, so `groups` alone can't tell.
+  const [groupsProject, setGroupsProject] = useState<string | null>(null)
 
   const localStepperRef = useRef<any | null>(null)
   const searchPanelRef = useRef<HTMLDivElement | null>(null)
@@ -256,7 +262,7 @@ export default function SearchPsn() {
     setSelectedGroup('')
     setPseudonymGroup('')
     setStandaloneForm((current) => ({ ...current, group: '' }))
-    setGroupsLoading(Boolean(projectAbbreviation))
+    setGroupsProject(null)
 
     if (!projectAbbreviation) {
       return () => {
@@ -268,16 +274,13 @@ export default function SearchPsn() {
       .then((data) => {
         if (!active || currentRequest !== groupsRequestId.current) return
         setGroups(data)
+        setGroupsProject(projectAbbreviation)
       })
       .catch((error) => {
         if (!active || currentRequest !== groupsRequestId.current) return
         console.error('Failed to load pseudonym domains', error)
         setGroups([])
-      })
-      .finally(() => {
-        if (active && currentRequest === groupsRequestId.current) {
-          setGroupsLoading(false)
-        }
+        setGroupsProject(projectAbbreviation)
       })
 
     return () => {
@@ -299,15 +302,14 @@ export default function SearchPsn() {
     const secondaryPseudonym = request?.secondaryPseudonym
 
     if (secondaryPseudonym?.psn) {
-      if (!projectAbbreviation || groups === null || groupsLoading) return
-      const group = findGroupKeyByName(groups, secondaryPseudonym.domainName)
+      // Wait until the domains of the current project are loaded, or the source domain can't be found
+      if (!projectAbbreviation || groupsProject !== projectAbbreviation) return
       setStandaloneForm({
         ...createStandaloneForm(),
-        group,
         identifier: secondaryPseudonym.psn,
-        idType: group ? `${secondaryPseudonym.domainName}_PSN` : ''
+        idType: `${secondaryPseudonym.domainName}_PSN`
       })
-      setSourceGroup(group)
+      setSourceGroup(findGroupKeyByName(groups, secondaryPseudonym.domainName))
       setSourceQuery(secondaryPseudonym.psn)
       clearPseudonymResults()
       setStandaloneAdvancedOpen(false)
@@ -328,7 +330,7 @@ export default function SearchPsn() {
     navigate(location.pathname, { replace: true, state: null })
   }, [
     groups,
-    groupsLoading,
+    groupsProject,
     location.pathname,
     location.state,
     navigate,
@@ -608,7 +610,7 @@ export default function SearchPsn() {
                 type="button"
                 onClick={() => setManagementTab('search')}
                 className={`rounded-md px-3 py-1 transition-colors ${
-                  managementTab === 'search'
+                  activeTab === 'search'
                     ? 'bg-color-blue font-bold text-white shadow-sm'
                     : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
                 }`}
@@ -618,20 +620,24 @@ export default function SearchPsn() {
               <span>/</span>
               <button
                 type="button"
+                disabled={readOnly}
+                title={readOnly ? t('common:readOnly.unavailable') : undefined}
                 onClick={() => {
                   setGenerationMode('choice')
                   setManagementTab('add')
                 }}
                 className={`rounded-md px-3 py-1 transition-colors ${
-                  managementTab === 'add'
+                  activeTab === 'add'
                     ? 'bg-color-blue font-bold text-white shadow-sm'
-                    : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
+                    : readOnly
+                      ? 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-slate-800/60 dark:text-slate-500'
+                      : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {t('pseudonyms:management.addPseudonym')}
               </button>
             </div>
-            {managementTab === 'search' && (
+            {activeTab === 'search' && (
               <>
                 <p className="td-section-subtitle mb-5">
                   {t('pseudonyms:management.searchDescription')}
@@ -640,7 +646,7 @@ export default function SearchPsn() {
               </>
             )}
 
-            {managementTab === 'add' && generationMode && (
+            {activeTab === 'add' && generationMode && (
               <div>
                 <div className="mb-5">
                   <h2 className="td-panel-title !mb-0">

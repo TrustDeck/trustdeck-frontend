@@ -677,7 +677,10 @@ export default function DomainForm() {
                 updateNodeAttribute(selectedNodeKey, 'alphabet', event.value)
                 markAlgorithmOverridden()
               }}
-              options={alphabetOptions}
+              options={alphabetOptions.map((option) => ({
+                label: t(`groups:${option.labelKey}`),
+                value: option.value
+              }))}
               helpText={t('groups:inputs.alphabet.help')}
               invalid={alphabetSelectionError || !alphabetIsCompatible}
               errorMessage={t('groups:inputs.alphabet.fixedAlgorithmError')}

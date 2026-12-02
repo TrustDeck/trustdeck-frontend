@@ -21,6 +21,14 @@
     "blake3": "Hashwert: BLAKE3",
     "xxHash": "Hashwert: xxHash"
   },
+  "alphabets": {
+    "hexadecimal": "Hexadezimal (A-F, 0-9)",
+    "numbersOnly": "Nur Ziffern (0-9)",
+    "lettersOnly": "Nur Buchstaben (A-Z)",
+    "lettersAndNumbers": "Buchstaben und Ziffern (A-Z, 0-9)",
+    "lettersAndNumbersWithoutBios": "Buchstaben und Ziffern ohne B/I/O/S (A-Z ohne B, I, O, S, 0-9)",
+    "custom": "Benutzerdefiniert"
+  },
   "algorithmDescriptions": {
     "randomCustomAlphabet": "Jedes Pseudonym wird zufällig aus den Zeichen des von Ihnen festgelegten Alphabets gebildet.",
     "randomNumbers": "Jedes Pseudonym wird zufällig aus den Ziffern 0-9 gebildet.",

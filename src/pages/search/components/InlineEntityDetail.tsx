@@ -22,6 +22,7 @@ import useToastStore from '../../../core/stores/ToastStore'
 import { pickSchemaData } from '../utils/schemaData'
 import type { Pseudonym } from '../../../core/types/Pseudonym'
 import type { Link } from '../../../core/types/Link'
+import useProjectReadOnly from '../../../core/hooks/useProjectReadOnly'
 
 function resolveTrustDeckId(entity: any): string {
   return String(
@@ -149,7 +150,10 @@ export default function InlineEntityDetail({
   const showToast = useToastStore((state) => state.show)
   const selectedProject = useProjectStore((state) => state.selectedProject)
   const entityAttributes = useProjectStore((state) => state.entityAttributes)
-  const [editMode, setEditMode] = useState(initialEditMode)
+  const [editModeState, setEditMode] = useState(initialEditMode)
+  // Nothing in an ended project can be changed, so it never enters the edit mode
+  const projectReadOnly = useProjectReadOnly()
+  const editMode = editModeState && !projectReadOnly
   const [formData, setFormData] = useState<Record<string, any>>({})
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -348,16 +352,20 @@ export default function InlineEntityDetail({
           <div className="flex flex-wrap gap-2">
             {!editMode ? (
               <>
-                <PrimaryButton
-                  label={t('edit')}
-                  onClick={() => setEditMode(true)}
-                  icon={<PencilIcon className="mr-1 h-5 w-5" />}
-                />
-                <SecondaryButton
-                  label={t('delete')}
-                  onClick={() => setDeleteConfirmOpen(true)}
-                  icon={<TrashIcon className="mr-1 h-5 w-5" />}
-                />
+                {!projectReadOnly && (
+                  <PrimaryButton
+                    label={t('edit')}
+                    onClick={() => setEditMode(true)}
+                    icon={<PencilIcon className="mr-1 h-5 w-5" />}
+                  />
+                )}
+                {!projectReadOnly && (
+                  <SecondaryButton
+                    label={t('delete')}
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    icon={<TrashIcon className="mr-1 h-5 w-5" />}
+                  />
+                )}
               </>
             ) : (
               <>

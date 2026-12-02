@@ -16,6 +16,7 @@ import SecondaryOutlinedButton from '../../core/components/form/buttons/Secondar
 import useToastStore from '../../core/stores/ToastStore'
 import Builder, { type EntityTypePayload } from './Builder'
 import PageHeader from '../../core/components/common/PageHeader'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 type DetailMode = 'view' | 'edit' | 'create' | null
 
@@ -24,6 +25,7 @@ export default function EntityManager() {
   const showToast = useToastStore((state) => state.show)
   const setEntities = useProjectStore((state) => state.setEntities)
   const selectedProject = useProjectStore((state) => state.selectedProject)
+  const readOnly = useProjectReadOnly()
   const [entityDefinitions, setEntityDefinitions] = useState<
     EntityTypePayload[]
   >([])
@@ -123,7 +125,7 @@ export default function EntityManager() {
 
   const openEntity = (definition: EntityTypePayload, mode: 'view' | 'edit') => {
     setSelectedTypeName(definition.name)
-    setDetailMode(mode)
+    setDetailMode(readOnly ? 'view' : mode)
   }
 
   const handleSaved = (savedEntity: EntityTypePayload) => {
@@ -175,18 +177,21 @@ export default function EntityManager() {
             <h2 className="td-panel-title !mb-0">
               {t('projectTypesTitle')}
             </h2>
-            <PrimaryButton
-              label={
-                <span className="inline-flex items-center gap-2">
-                  <PlusIcon className="h-5 w-5" />
-                  {t('addType')}
-                </span>
-              }
-              onClick={() => {
-                setSelectedTypeName('')
-                setDetailMode('create')
-              }}
-            />
+            <span title={readOnly ? t('common:readOnly.unavailable') : undefined}>
+              <PrimaryButton
+                label={
+                  <span className="inline-flex items-center gap-2">
+                    <PlusIcon className="h-5 w-5" />
+                    {t('addType')}
+                  </span>
+                }
+                disabled={readOnly}
+                onClick={() => {
+                  setSelectedTypeName('')
+                  setDetailMode('create')
+                }}
+              />
+            </span>
           </div>
 
           {loading ? (
@@ -253,14 +258,16 @@ export default function EntityManager() {
                               <EyeIcon className="h-5 w-5" />
                             </IconActionButton>
                             <IconActionButton
-                              title={t('common:edit')}
+                              title={readOnly ? t('common:readOnly.unavailable') : t('common:edit')}
+                              disabled={readOnly}
                               stopPropagation
                               onClick={() => openEntity(definition, 'edit')}
                             >
                               <PencilSquareIcon className="h-5 w-5" />
                             </IconActionButton>
                             <IconActionButton
-                              title={t('common:delete')}
+                              title={readOnly ? t('common:readOnly.unavailable') : t('common:delete')}
+                              disabled={readOnly}
                               variant="danger"
                               stopPropagation
                               onClick={() => setDeleteTarget(definition)}
@@ -278,7 +285,7 @@ export default function EntityManager() {
           )}
         </Panel>
 
-        {detailMode === 'create' && (
+        {detailMode === 'create' && !readOnly && (
           <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 text-left dark:border-slate-700 dark:bg-slate-900">
             <h2 className="td-panel-title !mb-1">{t('createEntityType')}</h2>
             <p className="mb-5 text-sm text-gray-500 dark:text-gray-300">

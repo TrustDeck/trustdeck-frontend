@@ -48,6 +48,7 @@ import {
 } from '../utils/entityDisplay'
 import InlineEntityDetail from './InlineEntityDetail'
 import InlinePseudonymDetail from './InlinePseudonymDetail'
+import useProjectReadOnly from '../../../core/hooks/useProjectReadOnly'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100] as const
 
@@ -118,6 +119,7 @@ export function InlineEntityResults({
   const { t, i18n } = useTranslation('search')
   const showToast = useToastStore((state) => state.show)
   const navigate = useNavigate()
+  const readOnly = useProjectReadOnly()
   const selectedProject = useProjectStore((state) => state.selectedProject)
   const entityAttributes = useProjectStore((state) => state.entityAttributes)
   const {
@@ -297,7 +299,7 @@ export function InlineEntityResults({
   const openResult = (result: any, edit: boolean) => {
     const identifier = resolveTrustDeckId(result)
     if (!identifier) return
-    setSelectedEditMode(edit)
+    setSelectedEditMode(edit && !readOnly)
     setSelectedIdentifier(identifier)
   }
 
@@ -507,19 +509,22 @@ export function InlineEntityResults({
                           <EyeIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('edit')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('edit')}
+                          disabled={readOnly}
                           onClick={() => openResult(result, true)}
                         >
                           <PencilSquareIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('identity:crud.generatePseudonym')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('identity:crud.generatePseudonym')}
+                          disabled={readOnly}
                           onClick={() => generatePseudonymForEntity(result)}
                         >
                           <FingerPrintIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('delete')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('delete')}
+                          disabled={readOnly}
                           variant="danger"
                           onClick={() => setPendingDelete(result)}
                         >
@@ -620,6 +625,7 @@ export function InlinePseudonymResults({
   const { t } = useTranslation('search')
   const navigate = useNavigate()
   const showToast = useToastStore((state) => state.show)
+  const readOnly = useProjectReadOnly()
   const {
     results,
     hasSearched,
@@ -693,7 +699,7 @@ export function InlinePseudonymResults({
 
   const openResult = (result: Pseudonym, edit: boolean) => {
     setPseudonymValue(result)
-    selectResult(result.domainName || fallbackDomain, result.psn, edit)
+    selectResult(result.domainName || fallbackDomain, result.psn, edit && !readOnly)
   }
 
   const generateSecondaryPseudonym = (result: Pseudonym) => {
@@ -853,19 +859,22 @@ export function InlinePseudonymResults({
                           <EyeIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('edit')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('edit')}
+                          disabled={readOnly}
                           onClick={() => openResult(result, true)}
                         >
                           <PencilSquareIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('pseudonyms:management.secondaryTitle')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('pseudonyms:management.secondaryTitle')}
+                          disabled={readOnly}
                           onClick={() => generateSecondaryPseudonym(result)}
                         >
                           <FingerPrintIcon className="h-5 w-5" />
                         </IconActionButton>
                         <IconActionButton
-                          title={t('delete')}
+                          title={readOnly ? t('common:readOnly.unavailable') : t('delete')}
+                          disabled={readOnly}
                           variant="danger"
                           onClick={() => setPendingDelete(result)}
                         >

@@ -6,6 +6,7 @@ import useProjectStore from '../../../core/stores/ProjectStore'
 import useToastStore from '../../../core/stores/ToastStore'
 import { Toast } from 'primereact/toast'
 import RouteErrorBoundary from './RouteErrorBoundary'
+import ReadOnlyProjectBanner from './ReadOnlyProjectBanner'
 import { isStandalonePage } from '../../configs/publicPages'
 
 const Layout: React.FC = () => {
@@ -58,6 +59,7 @@ const Layout: React.FC = () => {
         <Toast ref={setToast} />
         <main className="flex w-full px-4 py-4 sm:px-6 sm:py-6 xl:px-8 2xl:px-10">
           <div className="w-full min-w-0">
+            {!hideSidebar && location.pathname !== '/projects' && <ReadOnlyProjectBanner />}
             <RouteErrorBoundary resetKey={`${location.pathname}${location.search}`}>
               <Outlet />
             </RouteErrorBoundary>

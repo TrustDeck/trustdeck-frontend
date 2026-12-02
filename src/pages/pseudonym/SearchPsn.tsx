@@ -48,6 +48,7 @@ import { PseudonymService } from './services/PseudonymService'
 import { getSelectedGroupNames } from './utils/findNodeLabelByKey'
 import DomainSearchSelect from './components/DomainSearchSelect'
 import BatchPseudonymImport from './components/BatchPseudonymImport'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 type StandalonePseudonymForm = {
   group: string
@@ -178,6 +179,9 @@ export default function SearchPsn() {
 
   const [generationMode, setGenerationMode] = useState<GenerationMode>(null)
   const [managementTab, setManagementTab] = useState<ManagementTab>('search')
+  // No pseudonyms can be added to an ended project, so it only offers the search
+  const readOnly = useProjectReadOnly()
+  const activeTab: ManagementTab = readOnly ? 'search' : managementTab
   const [entitySearchPrefill, setEntitySearchPrefill] = useState<{
     query: string
     entityType: string
@@ -606,7 +610,7 @@ export default function SearchPsn() {
                 type="button"
                 onClick={() => setManagementTab('search')}
                 className={`rounded-md px-3 py-1 transition-colors ${
-                  managementTab === 'search'
+                  activeTab === 'search'
                     ? 'bg-color-blue font-bold text-white shadow-sm'
                     : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
                 }`}
@@ -616,20 +620,24 @@ export default function SearchPsn() {
               <span>/</span>
               <button
                 type="button"
+                disabled={readOnly}
+                title={readOnly ? t('common:readOnly.unavailable') : undefined}
                 onClick={() => {
                   setGenerationMode('choice')
                   setManagementTab('add')
                 }}
                 className={`rounded-md px-3 py-1 transition-colors ${
-                  managementTab === 'add'
+                  activeTab === 'add'
                     ? 'bg-color-blue font-bold text-white shadow-sm'
-                    : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
+                    : readOnly
+                      ? 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-slate-800/60 dark:text-slate-500'
+                      : 'search-toggle-unselected bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {t('pseudonyms:management.addPseudonym')}
               </button>
             </div>
-            {managementTab === 'search' && (
+            {activeTab === 'search' && (
               <>
                 <p className="td-section-subtitle mb-5">
                   {t('pseudonyms:management.searchDescription')}
@@ -638,7 +646,7 @@ export default function SearchPsn() {
               </>
             )}
 
-            {managementTab === 'add' && generationMode && (
+            {activeTab === 'add' && generationMode && (
               <div>
                 <div className="mb-5">
                   <h2 className="td-panel-title !mb-0">

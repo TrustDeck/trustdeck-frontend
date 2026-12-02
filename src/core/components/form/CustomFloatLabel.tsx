@@ -43,14 +43,19 @@ const CustomFloatLabel: React.FC<CustomFloatLabelProps> = ({
   disabled,
   required
 }) => {
-  const [isValid, setIsValid] = useState(true)
+  const [failedOnBlur, setFailedOnBlur] = useState(false)
+
+  const checkValue = () => {
+    if (validate) return validate(String(value))
+    if (required) return String(value).trim().length > 0
+    return true
+  }
+
+  // An error is first shown on blur, but disappears as soon as the value is valid again
+  const isValid = !failedOnBlur || checkValue()
 
   const handleBlur = () => {
-    if (validate) {
-      setIsValid(validate(String(value)))
-    } else if (required) {
-      setIsValid(String(value).trim().length > 0)
-    }
+    setFailedOnBlur(!checkValue())
     onBlur?.()
   }
 

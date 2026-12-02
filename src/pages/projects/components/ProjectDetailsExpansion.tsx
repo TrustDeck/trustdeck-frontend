@@ -24,6 +24,7 @@ import ProjectService from '../services/ProjectService'
 import { ProjectStatistics } from '../types/ProjectStatistics'
 import { ProjectType } from '../types/ProjectType'
 import { isProjectInUse, toStatisticsDisplay } from '../utils/projectStatistics'
+import { isProjectEnded } from '../../../core/utils/projectStatus'
 
 type ExpandedMode = 'view' | 'edit'
 
@@ -125,7 +126,9 @@ export default function ProjectDetailsExpansion({
   const [breakdownOpen, setBreakdownOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const originalAbbreviation = project.abbreviation
-  const isEditing = mode === 'edit'
+  const readOnly = isProjectEnded(project)
+  // An ended project is read-only: it can't be edited, so it is only shown
+  const isEditing = mode === 'edit' && !readOnly
 
   const revokeBlobPreview = useCallback((value?: string) => {
     if (value?.startsWith('blob:')) URL.revokeObjectURL(value)
@@ -727,7 +730,7 @@ export default function ProjectDetailsExpansion({
                           {t(`settings:statistics.${list.empty}`)}
                         </p>
                       ) : (
-                        <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto dark:divide-slate-700">
+                        <ul className="max-h-72 divide-y divide-gray-200 overflow-y-auto pr-3 dark:divide-slate-700">
                           {list.rows.map((row) => (
                             <li
                               key={row.name}
@@ -757,7 +760,11 @@ export default function ProjectDetailsExpansion({
           <>
             <span
               title={
-                canUpdate ? undefined : t('settings:updateNotAllowed')
+                readOnly
+                  ? t('common:readOnly.unavailable')
+                  : canUpdate
+                    ? undefined
+                    : t('settings:updateNotAllowed')
               }
             >
               <PrimaryButton
@@ -768,9 +775,11 @@ export default function ProjectDetailsExpansion({
             </span>
             <span
               title={
-                !permissionsReady || !canDelete
-                  ? t('settings:delete.notAllowed')
-                  : undefined
+                readOnly
+                  ? t('common:readOnly.unavailable')
+                  : !permissionsReady || !canDelete
+                    ? t('settings:delete.notAllowed')
+                    : undefined
               }
             >
               <SecondaryButton
@@ -798,9 +807,11 @@ export default function ProjectDetailsExpansion({
             />
             <span
               title={
-                !permissionsReady || !canDelete
-                  ? t('settings:delete.notAllowed')
-                  : undefined
+                readOnly
+                  ? t('common:readOnly.unavailable')
+                  : !permissionsReady || !canDelete
+                    ? t('settings:delete.notAllowed')
+                    : undefined
               }
             >
               <SecondaryButton

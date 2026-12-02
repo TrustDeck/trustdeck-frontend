@@ -12,6 +12,8 @@ import {
   TrashIcon
 } from '@heroicons/react/24/outline'
 import ProjectDetailsExpansion from './ProjectDetailsExpansion'
+import ReadOnlyBadge from '@component/common/ReadOnlyBadge'
+import { isProjectEnded } from '../../../core/utils/projectStatus'
 
 type ExpandedMode = 'view' | 'edit'
 
@@ -59,11 +61,13 @@ export default function SingleProject({
     (state) => state.setEntityAttributes
   )
   const { t } = useTranslation()
+  const readOnly = isProjectEnded(project)
 
   async function handleOpenProject() {
     setSelectedProject({
       abbreviation: project.abbreviation,
-      name: project.name
+      name: project.name,
+      endDate: project.endDate
     })
 
     try {
@@ -96,14 +100,18 @@ export default function SingleProject({
   }
 
   const viewTooltip = t('projects:actions.viewProject')
-  const updateTooltip = canUpdate
-    ? t('projects:actions.updateProject')
-    : t('settings:updateNotAllowed')
-  const deleteTooltip = !permissionsReady
-    ? t('projects:actions.checkingPermissions')
-    : canDelete
-      ? t('projects:actions.deleteProject')
-      : t('projects:actions.deleteNotAllowed')
+  const updateTooltip = readOnly
+    ? t('common:readOnly.unavailable')
+    : canUpdate
+      ? t('projects:actions.updateProject')
+      : t('settings:updateNotAllowed')
+  const deleteTooltip = readOnly
+    ? t('common:readOnly.unavailable')
+    : !permissionsReady
+      ? t('projects:actions.checkingPermissions')
+      : canDelete
+        ? t('projects:actions.deleteProject')
+        : t('projects:actions.deleteNotAllowed')
 
   return (
     <Panel
@@ -111,7 +119,7 @@ export default function SingleProject({
         expandedMode
           ? '!max-w-none'
           : 'hover:bg-gray-50 dark:hover:bg-slate-800/60'
-      }`}
+      } ${readOnly ? '!bg-slate-50 text-slate-500 dark:!bg-slate-900/60 dark:text-slate-400' : ''}`}
     >
       <div
         role="button"
@@ -131,19 +139,31 @@ export default function SingleProject({
               <img
                 src={projectImage}
                 alt={t('projects:projectIconAlt', { name: project.name })}
-                className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                className={`h-14 w-14 shrink-0 rounded-2xl object-cover ${readOnly ? 'opacity-60 grayscale' : ''}`}
               />
             ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-lg font-semibold text-color-blue dark:bg-blue-950/50 dark:text-blue-100">
+              <div
+                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-semibold ${
+                  readOnly
+                    ? 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    : 'bg-blue-50 text-color-blue dark:bg-blue-950/50 dark:text-blue-100'
+                }`}
+              >
                 {(project.name || project.abbreviation || '?')
                   .slice(0, 1)
                   .toUpperCase()}
               </div>
             )}
             <div className="min-w-0">
-              <h2 className="td-panel-title my-1 truncate" title={project.name}>
-                {project.name}
-              </h2>
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h2
+                  className={`td-panel-title my-1 truncate ${readOnly ? '!text-slate-500 dark:!text-slate-400' : ''}`}
+                  title={project.name}
+                >
+                  {project.name}
+                </h2>
+                {readOnly && <ReadOnlyBadge />}
+              </div>
               <p className="text-sm text-gray-500 dark:text-gray-300">
                 {project.abbreviation}
               </p>
@@ -159,7 +179,7 @@ export default function SingleProject({
               <EyeIcon className="h-5 w-5" />
             </IconActionButton>
             <IconActionButton
-              disabled={!permissionsReady || !canUpdate}
+              disabled={readOnly || !permissionsReady || !canUpdate}
               title={updateTooltip}
               stopPropagation
               onClick={() => onEdit?.(project)}
@@ -167,7 +187,7 @@ export default function SingleProject({
               <PencilSquareIcon className="h-5 w-5" />
             </IconActionButton>
             <IconActionButton
-              disabled={!permissionsReady || !canDelete}
+              disabled={readOnly || !permissionsReady || !canDelete}
               title={deleteTooltip}
               variant="danger"
               stopPropagation
@@ -182,7 +202,11 @@ export default function SingleProject({
             <p>{`${t('projects:startDate')} ${formatDate(project.startDate)}`}</p>
           )}
           {project.endDate && (
-            <p>{`${t('projects:endDate')} ${formatDate(project.endDate)}`}</p>
+            <p className={readOnly ? 'font-semibold' : undefined}>
+              {readOnly
+                ? t('common:readOnly.endedOn', { date: formatDate(project.endDate) })
+                : `${t('projects:endDate')} ${formatDate(project.endDate)}`}
+            </p>
           )}
           {Boolean(project.statistics?.totalSubGroups) && (
             <p>
@@ -200,8 +224,8 @@ export default function SingleProject({
           project={project}
           projectImage={projectImage}
           mode={expandedMode}
-          canUpdate={canUpdate}
-          canDelete={canDelete}
+          canUpdate={!readOnly && canUpdate}
+          canDelete={!readOnly && canDelete}
           permissionsReady={permissionsReady}
           onModeChange={onModeChange}
           onClose={onCloseDetails}

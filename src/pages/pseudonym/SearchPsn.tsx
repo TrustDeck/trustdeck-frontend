@@ -193,7 +193,9 @@ export default function SearchPsn() {
   const [standaloneCreating, setStandaloneCreating] = useState(false)
   const [sourceGroup, setSourceGroup] = useState('')
   const [sourceQuery, setSourceQuery] = useState('')
-  const [groupsLoading, setGroupsLoading] = useState(false)
+  // The project whose domains are in `groups`; null while they are loading. The domain store
+  // still holds the previous page's domains on the first render, so `groups` alone can't tell.
+  const [groupsProject, setGroupsProject] = useState<string | null>(null)
 
   const localStepperRef = useRef<any | null>(null)
   const searchPanelRef = useRef<HTMLDivElement | null>(null)
@@ -256,7 +258,7 @@ export default function SearchPsn() {
     setSelectedGroup('')
     setPseudonymGroup('')
     setStandaloneForm((current) => ({ ...current, group: '' }))
-    setGroupsLoading(Boolean(projectAbbreviation))
+    setGroupsProject(null)
 
     if (!projectAbbreviation) {
       return () => {
@@ -268,16 +270,13 @@ export default function SearchPsn() {
       .then((data) => {
         if (!active || currentRequest !== groupsRequestId.current) return
         setGroups(data)
+        setGroupsProject(projectAbbreviation)
       })
       .catch((error) => {
         if (!active || currentRequest !== groupsRequestId.current) return
         console.error('Failed to load pseudonym domains', error)
         setGroups([])
-      })
-      .finally(() => {
-        if (active && currentRequest === groupsRequestId.current) {
-          setGroupsLoading(false)
-        }
+        setGroupsProject(projectAbbreviation)
       })
 
     return () => {
@@ -299,15 +298,14 @@ export default function SearchPsn() {
     const secondaryPseudonym = request?.secondaryPseudonym
 
     if (secondaryPseudonym?.psn) {
-      if (!projectAbbreviation || groups === null || groupsLoading) return
-      const group = findGroupKeyByName(groups, secondaryPseudonym.domainName)
+      // Wait until the domains of the current project are loaded, or the source domain can't be found
+      if (!projectAbbreviation || groupsProject !== projectAbbreviation) return
       setStandaloneForm({
         ...createStandaloneForm(),
-        group,
         identifier: secondaryPseudonym.psn,
-        idType: group ? `${secondaryPseudonym.domainName}_PSN` : ''
+        idType: `${secondaryPseudonym.domainName}_PSN`
       })
-      setSourceGroup(group)
+      setSourceGroup(findGroupKeyByName(groups, secondaryPseudonym.domainName))
       setSourceQuery(secondaryPseudonym.psn)
       clearPseudonymResults()
       setStandaloneAdvancedOpen(false)
@@ -328,7 +326,7 @@ export default function SearchPsn() {
     navigate(location.pathname, { replace: true, state: null })
   }, [
     groups,
-    groupsLoading,
+    groupsProject,
     location.pathname,
     location.state,
     navigate,

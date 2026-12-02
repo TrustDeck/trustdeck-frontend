@@ -7,19 +7,29 @@
     "subtitle": "Erstellen und konfigurieren Sie Pseudonym-Domänen und organisieren Sie deren Vererbungshierarchie."
   },
   "algorithms": {
-    "randomCustomAlphabet": "Zufälliges benutzerdefiniertes Alphabet",
-    "randomNumbers": "Zufällige Zahlen",
-    "randomHexadecimal": "Zufällige Hexadezimalzeichen",
-    "randomLetters": "Zufällige Buchstaben",
-    "randomLettersAndNumbers": "Zufällige Buchstaben und Zahlen",
-    "randomLettersAndNumbersWithoutBios": "Zufällige Buchstaben und Zahlen ohne B/I/O/S",
-    "consecutiveNumbers": "Fortlaufende Zahlen",
-    "md5": "MD5",
-    "sha1": "SHA-1",
-    "sha2": "SHA-2",
-    "sha3": "SHA-3",
-    "blake3": "BLAKE3",
-    "xxHash": "xxHash"
+    "randomCustomAlphabet": "Zufällige Zeichen, eigenes Alphabet",
+    "randomNumbers": "Zufällige Zeichen, Ziffern (0-9)",
+    "randomHexadecimal": "Zufällige Zeichen, hexadezimal (0-9, A-F)",
+    "randomLetters": "Zufällige Zeichen, Buchstaben (A-Z)",
+    "randomLettersAndNumbers": "Zufällige Zeichen, Buchstaben und Ziffern (A-Z, 0-9)",
+    "randomLettersAndNumbersWithoutBios": "Zufällige Zeichen, Buchstaben und Ziffern ohne B, I, O, S",
+    "consecutiveNumbers": "Fortlaufende Nummern",
+    "md5": "Hashwert: MD5",
+    "sha1": "Hashwert: SHA-1",
+    "sha2": "Hashwert: SHA-2",
+    "sha3": "Hashwert: SHA-3",
+    "blake3": "Hashwert: BLAKE3",
+    "xxHash": "Hashwert: xxHash"
+  },
+  "algorithmDescriptions": {
+    "randomCustomAlphabet": "Jedes Pseudonym wird zufällig aus den Zeichen des von Ihnen festgelegten Alphabets gebildet.",
+    "randomNumbers": "Jedes Pseudonym wird zufällig aus den Ziffern 0-9 gebildet.",
+    "randomHexadecimal": "Jedes Pseudonym wird zufällig aus den Ziffern 0-9 und den Buchstaben A-F gebildet.",
+    "randomLetters": "Jedes Pseudonym wird zufällig aus den Buchstaben A-Z gebildet.",
+    "randomLettersAndNumbers": "Jedes Pseudonym wird zufällig aus den Buchstaben A-Z und den Ziffern 0-9 gebildet.",
+    "randomLettersAndNumbersWithoutBios": "Wie Buchstaben und Ziffern, aber ohne B, I, O und S, die leicht mit 8, 1, 0 und 5 verwechselt werden.",
+    "consecutiveNumbers": "Die Pseudonyme werden fortlaufend nummeriert: Jedes neue Pseudonym erhält die nächste Nummer.",
+    "hash": "Aus der Kennung und dem Salt der Domäne abgeleitet: Dieselbe Kennung erhält in dieser Domäne immer dasselbe Pseudonym."
   },
   "buttons": {
     "newGroup": "Neue Pseudonym-Domäne",

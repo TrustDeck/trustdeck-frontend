@@ -22,7 +22,7 @@ export function normalizeUiLanguage(locale?: string | null): 'en' | 'de' {
 
 // Change this value whenever locale files are changed. It prevents browsers from
 // continuing to use an older cached translation file after a frontend update.
-const translationVersion = '2026-12-02-read-only-projects'
+const translationVersion = '2026-12-02-algorithm-names'
 
 i18n
   .use(HttpApi)

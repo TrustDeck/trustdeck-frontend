@@ -155,9 +155,10 @@ export default function SingleProject({
               </div>
             )}
             <div className="min-w-0">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {/* The bottom margin sits on the row, so the badge is centered on the title */}
+              <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
                 <h2
-                  className={`td-panel-title my-1 truncate ${readOnly ? '!text-slate-500 dark:!text-slate-400' : ''}`}
+                  className={`td-panel-title !mb-0 truncate ${readOnly ? '!text-slate-500 dark:!text-slate-400' : ''}`}
                   title={project.name}
                 >
                   {project.name}

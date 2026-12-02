@@ -29,7 +29,7 @@
     "randomLettersAndNumbers": "Each pseudonym is drawn at random from the letters A-Z and the digits 0-9.",
     "randomLettersAndNumbersWithoutBios": "Like letters and digits, but without B, I, O and S, which are easily confused with 8, 1, 0 and 5.",
     "consecutiveNumbers": "Pseudonyms are numbered consecutively: each new pseudonym gets the next number.",
-    "hash": "Derived from the identifier: the same identifier always gets the same pseudonym."
+    "hash": "Derived from the identifier and the domain's salt: the same identifier always gets the same pseudonym in this domain."
   },
   "buttons": {
     "newGroup": "New pseudonym domain",

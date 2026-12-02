@@ -29,7 +29,7 @@
     "randomLettersAndNumbers": "Jedes Pseudonym wird zufällig aus den Buchstaben A-Z und den Ziffern 0-9 gebildet.",
     "randomLettersAndNumbersWithoutBios": "Wie Buchstaben und Ziffern, aber ohne B, I, O und S, die leicht mit 8, 1, 0 und 5 verwechselt werden.",
     "consecutiveNumbers": "Die Pseudonyme werden fortlaufend nummeriert: Jedes neue Pseudonym erhält die nächste Nummer.",
-    "hash": "Aus der Kennung abgeleitet: Dieselbe Kennung erhält immer dasselbe Pseudonym."
+    "hash": "Aus der Kennung und dem Salt der Domäne abgeleitet: Dieselbe Kennung erhält in dieser Domäne immer dasselbe Pseudonym."
   },
   "buttons": {
     "newGroup": "Neue Pseudonym-Domäne",

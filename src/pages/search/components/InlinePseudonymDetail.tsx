@@ -21,6 +21,7 @@ import InheritanceIndicator from '../../../core/components/common/InheritanceInd
 import useToastStore from '../../../core/stores/ToastStore'
 import { formatDateTime } from '../../../core/utils/date'
 import PseudonymTable from './PseudonymTable'
+import useProjectReadOnly from '../../../core/hooks/useProjectReadOnly'
 
 type PseudonymForm = {
   domainName: string
@@ -95,7 +96,10 @@ export default function InlinePseudonymDetail({
 }: Props) {
   const { t } = useTranslation(['search', 'common'])
   const showToast = useToastStore((state) => state.show)
-  const [editMode, setEditMode] = useState(initialEditMode)
+  const [editModeState, setEditMode] = useState(initialEditMode)
+  // Nothing in an ended project can be changed, so it never enters the edit mode
+  const projectReadOnly = useProjectReadOnly()
+  const editMode = editModeState && !projectReadOnly
   const [formData, setFormData] = useState<PseudonymForm>(() =>
     asFormValue(pseudonym, fallbackDomain)
   )
@@ -338,16 +342,20 @@ export default function InlinePseudonymDetail({
             {!tableDetail && <div className="flex flex-wrap gap-2">
               {!editMode ? (
                 <>
-                  <PrimaryButton
-                    label={t('common:edit')}
-                    onClick={() => setEditMode(true)}
-                    icon={<PencilIcon className="mr-1 h-5 w-5" />}
-                  />
-                  <SecondaryButton
-                    label={t('common:delete')}
-                    onClick={() => setDeleteConfirmOpen(true)}
-                    icon={<TrashIcon className="mr-1 h-5 w-5" />}
-                  />
+                  {!projectReadOnly && (
+                    <PrimaryButton
+                      label={t('common:edit')}
+                      onClick={() => setEditMode(true)}
+                      icon={<PencilIcon className="mr-1 h-5 w-5" />}
+                    />
+                  )}
+                  {!projectReadOnly && (
+                    <SecondaryButton
+                      label={t('common:delete')}
+                      onClick={() => setDeleteConfirmOpen(true)}
+                      icon={<TrashIcon className="mr-1 h-5 w-5" />}
+                    />
+                  )}
                 </>
               ) : (
                 <>
@@ -415,11 +423,13 @@ export default function InlinePseudonymDetail({
         <div className="flex flex-wrap justify-end gap-2 xl:col-start-2">
           {!editMode ? (
             <>
-              <PrimaryButton
-                label={t('common:edit')}
-                onClick={() => setEditMode(true)}
-                icon={<PencilIcon className="mr-1 h-5 w-5" />}
-              />
+              {!projectReadOnly && (
+                <PrimaryButton
+                  label={t('common:edit')}
+                  onClick={() => setEditMode(true)}
+                  icon={<PencilIcon className="mr-1 h-5 w-5" />}
+                />
+              )}
               <PrimaryOutlinedButton
                 label={t('common:close')}
                 onClick={onClose}

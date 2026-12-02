@@ -25,6 +25,7 @@ import { pickSchemaData } from './utils/schemaData'
 import SecondaryOutlinedButton from '../../core/components/form/buttons/SecondaryOutlinedButton'
 import type { Link } from '../../core/types/Link'
 import type { Pseudonym } from '../../core/types/Pseudonym'
+import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
 
 function resolveTrustDeckId(entity: any): string {
   return String(
@@ -97,7 +98,10 @@ function removeLinkedPseudonym(
 const EntityDetails: React.FC = () => {
   const { results, setResults } = useSearchResultsStore()
   const { entityAttributes, selectedProject } = useProjectStore()
-  const { editMode, setEditMode } = useLayoutStore()
+  const { editMode: editModeState, setEditMode } = useLayoutStore()
+  // Nothing in an ended project can be changed, so it never enters the edit mode
+  const projectReadOnly = useProjectReadOnly()
+  const editMode = editModeState && !projectReadOnly
   const { entityId } = useParams()
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -381,23 +385,27 @@ const EntityDetails: React.FC = () => {
           <div className="flex flex-shrink-0 gap-2">
             {!editMode ? (
               <>
-                <PrimaryButton
-                  label={
-                    <span className="hidden sm:inline">{t('search:edit')}</span>
-                  }
-                  onClick={() => setEditMode(true)}
-                  icon={<PencilIcon className="mr-1 h-5 w-5" />}
-                />
-                <SecondaryButton
-                  label={
-                    <span className="hidden sm:inline">
-                      {t('search:delete')}
-                    </span>
-                  }
-                  onClick={() => setDeleteConfirmOpen(true)}
-                  icon={<TrashIcon className="mr-1 h-5 w-5" />}
-                  loading={deleting}
-                />
+                {!projectReadOnly && (
+                  <PrimaryButton
+                    label={
+                      <span className="hidden sm:inline">{t('search:edit')}</span>
+                    }
+                    onClick={() => setEditMode(true)}
+                    icon={<PencilIcon className="mr-1 h-5 w-5" />}
+                  />
+                )}
+                {!projectReadOnly && (
+                  <SecondaryButton
+                    label={
+                      <span className="hidden sm:inline">
+                        {t('search:delete')}
+                      </span>
+                    }
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    icon={<TrashIcon className="mr-1 h-5 w-5" />}
+                    loading={deleting}
+                  />
+                )}
               </>
             ) : (
               <>

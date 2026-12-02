@@ -78,5 +78,13 @@
       "link": "Open the TrustDeck documentation"
     },
     "backToLogin": "Back to sign-in"
+  },
+  "readOnly": {
+    "badge": "READ ONLY",
+    "bannerTitle": "Read only",
+    "bannerDetail": "The project \"{{name}}\" ended on {{date}}. You can view its data, but nothing in it can be changed anymore.",
+    "endedOn": "Ended on {{date}}",
+    "unavailable": "Not available: the project has ended and is read-only.",
+    "pageUnavailable": "This page changes data and is not available in an ended project."
   }
 }

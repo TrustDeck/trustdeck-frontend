@@ -949,7 +949,8 @@ export default function PermissionManagement({
       selectedScope.resourceName,
       selectedProject?.abbreviation
     )
-  }, [currentAccess, scopeMode, selectedProject?.abbreviation, selectedScope])
+    // The end date is a dependency because the permissions of an ended project can't be managed
+  }, [currentAccess, scopeMode, selectedProject?.abbreviation, selectedProject?.endDate, selectedScope])
 
   const scopeSearchResults = useMemo(() => {
     const project = scopeOptions.find((option) => option.resourceType === 'PROJECT')

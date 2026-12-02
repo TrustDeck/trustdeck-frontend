@@ -227,18 +227,29 @@ export default function ProjectOverview() {
     try {
       setDeleting(true)
       await ProjectService.deleteProject(deletingProject.abbreviation)
+
+      // Deleting only ends the project, so it stays listed as read-only with its new end date.
+      // The backend sets the end date, so it is read back; the current time is a close fallback.
+      let endDate = new Date().toISOString()
+      try {
+        const reloaded = (await ProjectService.getProjects()).find(
+          (project) => project.abbreviation === deletingProject.abbreviation
+        )
+        if (reloaded?.endDate) endDate = reloaded.endDate
+      } catch (error) {
+        console.warn('Could not reload the end date of the deleted project', error)
+      }
       setProjects((prev) =>
-        prev.filter(
-          (project) => project.abbreviation !== deletingProject.abbreviation
+        prev.map((project) =>
+          project.abbreviation === deletingProject.abbreviation
+            ? { ...project, endDate }
+            : project
         )
       )
-      setProjectImages((prev) => {
-        const next = { ...prev }
-        delete next[deletingProject.abbreviation]
-        return next
-      })
       setExpandedProject((current) =>
-        current?.abbreviation === deletingProject.abbreviation ? null : current
+        current?.abbreviation === deletingProject.abbreviation && current.mode === 'edit'
+          ? { abbreviation: current.abbreviation, mode: 'view' }
+          : current
       )
       showToast({
         severity: 'success',

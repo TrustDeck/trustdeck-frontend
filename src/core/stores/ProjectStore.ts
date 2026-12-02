@@ -48,8 +48,11 @@ type EntityDefinition = {
   }
 }
 
-/** Identifies a project selected by the user. */
-type SelectedProject = { abbreviation: string; name: string }
+/**
+ * Identifies a project selected by the user. The end date marks an ended (deleted) project,
+ * which is read-only; selections stored by older versions have none and count as active.
+ */
+type SelectedProject = { abbreviation: string; name: string; endDate?: string }
 
 /** Defines persisted project selection state and its update operations. */
 type ProjectState = {

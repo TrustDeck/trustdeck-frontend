@@ -78,5 +78,13 @@
       "link": "TrustDeck-Dokumentation öffnen"
     },
     "backToLogin": "Zurück zur Anmeldung"
+  },
+  "readOnly": {
+    "badge": "NUR LESEN",
+    "bannerTitle": "Nur lesen",
+    "bannerDetail": "Das Projekt \"{{name}}\" wurde am {{date}} beendet. Seine Daten können angesehen, aber nicht mehr geändert werden.",
+    "endedOn": "Beendet am {{date}}",
+    "unavailable": "Nicht verfügbar: Das Projekt ist beendet und kann nur gelesen werden.",
+    "pageUnavailable": "Diese Seite ändert Daten und ist in einem beendeten Projekt nicht verfügbar."
   }
 }

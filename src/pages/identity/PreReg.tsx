@@ -2081,12 +2081,13 @@ export default function PreReg() {
                                            disabled={saving}
                                          />
                                        ) : (
-                                         <PrimaryOutlinedButton
-                                           label={t('identity:crud.close')}
+                                         <IconActionButton
+                                           title={t('identity:crud.close')}
                                            onClick={closeModal}
-                                           icon={<XMarkIcon className="mr-1 h-5 w-5" />}
                                            disabled={saving}
-                                         />
+                                         >
+                                           <XMarkIcon className="h-6 w-6" />
+                                         </IconActionButton>
                                        )}
                                        </div>
                                      )}

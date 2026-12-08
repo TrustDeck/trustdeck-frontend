@@ -24,6 +24,7 @@ import type { Pseudonym } from '../../core/types/Pseudonym'
 import useToastStore from '../../core/stores/ToastStore'
 import InheritanceIndicator from '../../core/components/common/InheritanceIndicator'
 import useProjectReadOnly from '../../core/hooks/useProjectReadOnly'
+import IconActionButton from '../../core/components/common/IconActionButton'
 
 type PseudonymForm = {
   domainName: string
@@ -499,11 +500,12 @@ const PseudonymDetails: React.FC = () => {
                         icon={<TrashIcon className="mr-1 h-5 w-5" />}
                       />
                     )}
-                    <PrimaryOutlinedButton
-                      label={t('common:close')}
+                    <IconActionButton
+                      title={t('common:close')}
                       onClick={handleBack}
-                      icon={<XMarkIcon className="mr-1 h-5 w-5" />}
-                    />
+                    >
+                      <XMarkIcon className="h-6 w-6" />
+                    </IconActionButton>
                   </>
                 ) : (
                   <>

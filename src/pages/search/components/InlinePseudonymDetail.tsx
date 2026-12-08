@@ -22,6 +22,7 @@ import useToastStore from '../../../core/stores/ToastStore'
 import { formatDateTime } from '../../../core/utils/date'
 import PseudonymTable from './PseudonymTable'
 import useProjectReadOnly from '../../../core/hooks/useProjectReadOnly'
+import IconActionButton from '../../../core/components/common/IconActionButton'
 
 type PseudonymForm = {
   domainName: string
@@ -430,11 +431,12 @@ export default function InlinePseudonymDetail({
                   icon={<PencilIcon className="mr-1 h-5 w-5" />}
                 />
               )}
-              <PrimaryOutlinedButton
-                label={t('common:close')}
+              <IconActionButton
+                title={t('common:close')}
                 onClick={onClose}
-                icon={<XMarkIcon className="mr-1 h-5 w-5" />}
-              />
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </IconActionButton>
             </>
           ) : (
             <>

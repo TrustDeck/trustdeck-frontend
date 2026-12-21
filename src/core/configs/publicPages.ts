@@ -2,7 +2,7 @@
 export const HELP_PATH = '/help'
 
 /** End-user documentation of TrustDeck, linked from the help page. */
-export const DOCUMENTATION_URL = 'https://github.com/TrustDeck/trustdeck-docs'
+export const DOCUMENTATION_URL = 'https://trustdeck.github.io/trustdeck-setup/'
 
 /** Pages that are shown on their own, without the sidebar of the signed-in application. */
 const STANDALONE_PAGE_PATHS = ['/login', '/logged-out', HELP_PATH]

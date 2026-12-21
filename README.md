@@ -43,7 +43,9 @@ The service listens on `127.0.0.1:8082`; set `FRONTEND_BIND` (e.g. `0.0.0.0:8082
 
 ### Keycloak Client
 
-The frontend signs in through a public Keycloak client (`AUTHORITY_CLIENT`, `frontend` by default) using the Authorization Code flow. Configure it as follows:
+The frontend signs in through a public Keycloak client (`AUTHORITY_CLIENT`, `frontend` by default) using the Authorization Code flow.
+
+A realm created by the [TrustDeck backend](https://github.com/TrustDeck/trustdeck-backend) v2.13.4 or later already contains this client, configured as below. Set `TRUSTDECK_FRONTEND_URL` in the backend's `trustdeck.env` to the frontend's public URL before the realm is created. For a realm created earlier or by hand, configure it as follows:
 
 - **Audience mapper:** the backend only accepts tokens whose `aud` claim contains `trustdeck`. Under **Clients → frontend → Client scopes → frontend-dedicated**, choose **Configure a new mapper → Audience**, set **Included Client Audience** to `trustdeck`, and enable **Add to access token**. Without it, every API request is answered with `401 Unauthorized`.
 - **Valid redirect URIs:** `AUTHORITY_REDIRECT_URI` and `AUTHORITY_SILENT_URI`

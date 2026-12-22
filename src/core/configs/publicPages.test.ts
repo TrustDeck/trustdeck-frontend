@@ -19,6 +19,6 @@ describe('isStandalonePage', () => {
 describe('help page links', () => {
   it('points to the help page and the public documentation', () => {
     expect(HELP_PATH).toBe('/help')
-    expect(DOCUMENTATION_URL).toBe('https://github.com/TrustDeck/trustdeck-docs')
+    expect(DOCUMENTATION_URL).toBe('https://trustdeck.github.io/trustdeck-setup/')
   })
 })

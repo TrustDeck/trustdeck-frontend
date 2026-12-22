@@ -23,7 +23,7 @@ The TrustDeck frontend is the web interface of [TrustDeck](https://github.com/Tr
 
 ## Setup & Installation
 
-General instructions for setting up TrustDeck are in the official [documentation](https://github.com/TrustDeck/trustdeck-docs). The user documentation of the frontend is in [`docs/`](docs).
+General instructions for setting up TrustDeck are in the official [documentation](https://trustdeck.github.io/trustdeck-setup/). Its deployment guide also covers [adding the frontend](https://trustdeck.github.io/trustdeck-setup/deploy/#add-the-frontend). The user documentation of the frontend is in [`docs/`](docs).
 
 ### Docker Deployment
 
